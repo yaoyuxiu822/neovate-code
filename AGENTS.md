@@ -79,3 +79,33 @@ Code style is enforced by Biome (see `biome.json`) - don't manually enforce styl
 
 - Session data and todos stored in global config directory
 - CLI supports both interactive and quiet (non-interactive) modes
+
+## Cursor Cloud specific instructions
+
+### Environment prerequisites
+
+Bun 1.2.7 must be on `PATH` (installed to `~/.bun/bin`). The update script handles `pnpm install`; Bun is installed once via the VM snapshot.
+
+### Running the CLI in development
+
+- `bun ./src/cli.ts` starts the CLI in dev mode (equivalent to `pnpm dev`).
+- Use `-q` (quiet / non-interactive) mode for scripted testing: `bun ./src/cli.ts -q "prompt"`.
+- Subcommands like `--help`, `config list`, `workspace list` work without an LLM API key.
+- Actual AI prompt execution requires at least one provider API key (e.g. `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`).
+
+### Checks and testing
+
+Standard commands are in `package.json` scripts (see AGENTS.md "HOW" section above). Key notes:
+
+- `npm run ci` runs the full pipeline: typecheck + format check + vitest unit tests.
+- Unit tests (`npm test` / `vitest run`) do **not** require any API keys.
+- E2E tests (`pnpm test:e2e`) require `E2E_MODEL` env var and a matching provider API key (see `CONTRIBUTING.md`).
+- Pre-commit hook runs `pnpm lint-staged -q` (Biome format on staged files).
+
+### Build
+
+`npm run build` uses Bun to bundle `src/cli.ts` and `src/index.ts`, then runs `api-extractor` for `.d.ts` rollup and bundles MCP servers. Warnings from `chrome-devtools-mcp` during the MCP bundling step are expected and benign.
+
+### pnpm build scripts warning
+
+After `pnpm install`, you may see a warning about ignored build scripts (`@swc/core`, `esbuild`, etc.). These are transitive dependencies whose build scripts are blocked by pnpm 10's security policy. The project builds and tests fine without them since Bun is used for bundling.
